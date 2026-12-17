@@ -22,11 +22,6 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 
 COPY . .
 
-# Create the /data directory so SQLite can open its file even before a
-# persistent disk is mounted. When a disk IS mounted at /data, the mount
-# shadows this empty directory and data persists across deploys.
-RUN mkdir -p /data
-
 EXPOSE 8000
 # Render injects PORT (default 10000); locally/compose PORT is unset → 8000.
 CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
