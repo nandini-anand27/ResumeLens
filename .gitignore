@@ -1,0 +1,30 @@
+# Secrets – real env files never leave the machine
+.env
+.env.*
+backend/.env
+frontend/.env.local
+
+# …but committed templates must survive the wildcard rules above
+!.env.example
+!backend/.env.example
+!frontend/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+backend/venv/
+backend/.pytest_cache/
+backend/*.db
+backend/*.log
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/build.log
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
