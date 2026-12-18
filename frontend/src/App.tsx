@@ -1,6 +1,6 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import LandingPage from './pages/LandingPage'
@@ -8,6 +8,7 @@ import AnalyzePage from './pages/AnalyzePage'
 import HistoryPage from './pages/HistoryPage'
 import AnalysisDetailPage from './pages/AnalysisDetailPage'
 import { useThemeSync } from './hooks/useTheme'
+import { checkHealth } from './utils/api'
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -33,6 +34,12 @@ function AnimatedRoutes() {
 
 export default function App() {
   useThemeSync()
+
+  // Ping the health endpoint on mount so the Render free-tier backend
+  // wakes up while the user is still reading the landing page.
+  useEffect(() => {
+    checkHealth().catch(() => {/* silent — backend may be sleeping */})
+  }, [])
 
   return (
     <div className="min-h-screen flex flex-col">
