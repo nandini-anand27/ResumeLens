@@ -20,7 +20,6 @@ from app.config import get_settings
 from app.schemas import SuggestionItem
 
 logger = logging.getLogger(__name__)
-settings = get_settings()
 
 # ── Prompt templates ──────────────────────────────────────────────────────────
 
@@ -75,11 +74,10 @@ Rules:
 async def _call_openai(prompt: str) -> str:
     """Call OpenAI chat completion and return the assistant message text."""
     from openai import AsyncOpenAI
-
+    settings = get_settings()
     client = AsyncOpenAI(api_key=settings.openai_api_key)
     response = await client.chat.completions.create(
-        model=settings.openai_model,
-        messages=[
+        model=settings.openai_model,        messages=[
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
@@ -104,14 +102,13 @@ async def _call_groq(prompt: str) -> str:
     Get a key at: https://console.groq.com
     """
     from openai import AsyncOpenAI
-
+    settings = get_settings()
     client = AsyncOpenAI(
         api_key=settings.groq_api_key,
         base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
-        model=settings.groq_model,
-        messages=[
+        model=settings.groq_model,        messages=[
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
@@ -128,7 +125,7 @@ async def _call_groq(prompt: str) -> str:
 async def _call_anthropic(prompt: str) -> str:
     """Call Anthropic Messages API and return the assistant text."""
     import anthropic
-
+    settings = get_settings()
     client = anthropic.AsyncAnthropic(api_key=settings.anthropic_api_key)
     message = await client.messages.create(
         model=settings.anthropic_model,
@@ -237,6 +234,8 @@ async def generate_suggestions(
     -------
     (suggestions, llm_used)
     """
+    settings = get_settings()   # always read fresh — not cached at module level
+
     if not settings.llm_enabled:
         return _nlp_fallback_suggestions(missing_keywords), False
 
