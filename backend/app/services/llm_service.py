@@ -77,7 +77,8 @@ async def _call_openai(prompt: str) -> str:
     settings = get_settings()
     client = AsyncOpenAI(api_key=settings.openai_api_key)
     response = await client.chat.completions.create(
-        model=settings.openai_model,        messages=[
+        model=settings.openai_model,
+        messages=[
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
@@ -98,7 +99,7 @@ async def _call_groq(prompt: str) -> str:
     and extremely low latency (~200-500 ms). The OpenAI Python SDK works
     directly — just point base_url at Groq's endpoint.
 
-    Free tier limits (as of 2024): 30 req/min, 14,400 req/day on most models.
+    Free tier limits: 30 req/min, 14,400 req/day on most models.
     Get a key at: https://console.groq.com
     """
     from openai import AsyncOpenAI
@@ -108,13 +109,13 @@ async def _call_groq(prompt: str) -> str:
         base_url="https://api.groq.com/openai/v1",
     )
     response = await client.chat.completions.create(
-        model=settings.groq_model,        messages=[
+        model=settings.groq_model,
+        messages=[
             {"role": "system", "content": _SYSTEM_PROMPT},
             {"role": "user", "content": prompt},
         ],
         temperature=0.7,
         max_tokens=2048,
-        # Groq supports JSON mode on most models
         response_format={"type": "json_object"},
     )
     return response.choices[0].message.content or ""
