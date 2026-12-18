@@ -24,7 +24,7 @@ from slowapi.util import get_remote_address
 
 from app.config import get_settings
 from app.database import init_db
-from app.routers import analyze, extract, health, history, suggest
+from app.routers import analyze, extract, health, history, suggest, debug
 
 logging.basicConfig(
     level=logging.INFO,
@@ -116,6 +116,7 @@ app.include_router(extract.router)
 app.include_router(analyze.router)
 app.include_router(suggest.router)
 app.include_router(history.router)
+app.include_router(debug.router)
 
 
 @app.get("/", include_in_schema=False)

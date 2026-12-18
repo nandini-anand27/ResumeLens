@@ -266,6 +266,6 @@ async def generate_suggestions(
         return suggestions, True
 
     except Exception as exc:
-        logger.warning("LLM call failed (%s), falling back to NLP mode: %s",
-                       settings.llm_provider, exc)
+        logger.error("LLM call failed (%s): %s", settings.llm_provider, exc, exc_info=True)
+        logger.warning("Falling back to NLP mode due to: %s", repr(exc))
         return _nlp_fallback_suggestions(missing_keywords), False
