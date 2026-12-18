@@ -19,9 +19,13 @@ class Settings(BaseSettings):
     # ── GenAI ────────────────────────────────────────────────────
     openai_api_key: str = ""
     anthropic_api_key: str = ""
-    llm_provider: str = "none"          # "openai" | "anthropic" | "none"
+    groq_api_key: str = ""
+    # "openai" | "anthropic" | "groq" | "none"
+    llm_provider: str = "none"
     openai_model: str = "gpt-4o-mini"
     anthropic_model: str = "claude-3-haiku-20240307"
+    # Groq's fastest free model — llama-3.3-70b-versatile is also excellent
+    groq_model: str = "llama-3.1-8b-instant"
 
     # ── Scoring weights ──────────────────────────────────────────
     weight_keyword: float = 0.40
@@ -40,8 +44,6 @@ class Settings(BaseSettings):
     max_file_size_mb: int = 5
 
     # ── Startup behaviour ────────────────────────────────────────
-    # Load the sentence-transformers model at boot instead of on the
-    # first request (avoids a multi-second penalty for the first user).
     warmup_on_start: bool = True
 
     # ── Derived helpers ──────────────────────────────────────────
@@ -59,6 +61,8 @@ class Settings(BaseSettings):
             return bool(self.openai_api_key)
         if self.llm_provider == "anthropic":
             return bool(self.anthropic_api_key)
+        if self.llm_provider == "groq":
+            return bool(self.groq_api_key)
         return False
 
 

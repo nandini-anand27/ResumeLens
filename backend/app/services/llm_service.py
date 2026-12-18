@@ -1,11 +1,13 @@
 """
 Generative AI suggestion service.
 
-Supports OpenAI and Anthropic; gracefully degrades to NLP-only mode
-when no API key is configured (llm_provider = "none").
+Supports OpenAI, Anthropic, and Groq (OpenAI-compatible).
+Gracefully degrades to NLP-only mode when no API key is configured.
 
-All prompts are structured to request JSON output, which is then
-validated before being returned to the caller.
+Groq is recommended for free deployments — it's free, extremely fast
+(sub-second responses on Llama 3), and uses the same OpenAI SDK interface.
+
+All prompts request structured JSON output, validated before returning.
 """
 from __future__ import annotations
 
@@ -88,6 +90,39 @@ async def _call_openai(prompt: str) -> str:
     return response.choices[0].message.content or ""
 
 
+# ── Groq call (OpenAI-compatible) ─────────────────────────────────────────────
+
+async def _call_groq(prompt: str) -> str:
+    """
+    Call Groq's OpenAI-compatible API.
+
+    Groq hosts open-source models (Llama 3, Mixtral) with a free tier
+    and extremely low latency (~200-500 ms). The OpenAI Python SDK works
+    directly — just point base_url at Groq's endpoint.
+
+    Free tier limits (as of 2024): 30 req/min, 14,400 req/day on most models.
+    Get a key at: https://console.groq.com
+    """
+    from openai import AsyncOpenAI
+
+    client = AsyncOpenAI(
+        api_key=settings.groq_api_key,
+        base_url="https://api.groq.com/openai/v1",
+    )
+    response = await client.chat.completions.create(
+        model=settings.groq_model,
+        messages=[
+            {"role": "system", "content": _SYSTEM_PROMPT},
+            {"role": "user", "content": prompt},
+        ],
+        temperature=0.7,
+        max_tokens=2048,
+        # Groq supports JSON mode on most models
+        response_format={"type": "json_object"},
+    )
+    return response.choices[0].message.content or ""
+
+
 # ── Anthropic call ────────────────────────────────────────────────────────────
 
 async def _call_anthropic(prompt: str) -> str:
@@ -111,7 +146,6 @@ def _extract_json(raw: str) -> dict[str, Any]:
     Parse JSON from an LLM response, tolerating common wrapping artifacts
     like triple-backtick code fences.
     """
-    # Strip markdown code fences if present
     cleaned = re.sub(r"```(?:json)?\s*", "", raw).strip().rstrip("`").strip()
     try:
         return json.loads(cleaned)
@@ -181,8 +215,9 @@ def _nlp_fallback_suggestions(missing_keywords: list[str]) -> list[SuggestionIte
     items.append(SuggestionItem(
         suggestion_type="summary",
         suggested_text=(
-            "Enable GenAI suggestions by adding an OPENAI_API_KEY or "
-            "ANTHROPIC_API_KEY to your .env file for tailored rewrite recommendations."
+            "Add a GROQ_API_KEY (free at console.groq.com) and set "
+            "LLM_PROVIDER=groq in your environment to unlock AI-powered "
+            "bullet rewrites, a tailored summary, and a cover letter opener."
         ),
     ))
     return items
@@ -205,7 +240,7 @@ async def generate_suggestions(
     if not settings.llm_enabled:
         return _nlp_fallback_suggestions(missing_keywords), False
 
-    # Truncate inputs to avoid token-limit issues
+    # Truncate inputs to stay within model context limits
     resume_trunc = resume_text[:3000]
     jd_trunc = jd_text[:2000]
     kw_list = "\n".join(f"- {kw}" for kw in missing_keywords[:8])
@@ -217,7 +252,9 @@ async def generate_suggestions(
     )
 
     try:
-        if settings.llm_provider == "openai":
+        if settings.llm_provider == "groq":
+            raw = await _call_groq(prompt)
+        elif settings.llm_provider == "openai":
             raw = await _call_openai(prompt)
         elif settings.llm_provider == "anthropic":
             raw = await _call_anthropic(prompt)
@@ -229,5 +266,6 @@ async def generate_suggestions(
         return suggestions, True
 
     except Exception as exc:
-        logger.warning("LLM call failed, falling back to NLP mode: %s", exc)
+        logger.warning("LLM call failed (%s), falling back to NLP mode: %s",
+                       settings.llm_provider, exc)
         return _nlp_fallback_suggestions(missing_keywords), False

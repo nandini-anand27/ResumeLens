@@ -109,9 +109,9 @@ export function SuggestionsPanel({ suggestions, llmUsed }: Props) {
 
       {!llmUsed && (
         <div className="rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700/50 p-4 text-sm text-amber-700 dark:text-amber-300">
-          Add an <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">OPENAI_API_KEY</code> or{' '}
-          <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">ANTHROPIC_API_KEY</code> to your{' '}
-          <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">.env</code> for full AI-powered rewrites.
+          Add a free <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Groq API key</a> and set{' '}
+          <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">LLM_PROVIDER=groq</code> for AI-powered bullet rewrites, a tailored summary, and a cover letter opener.
+          Groq is free and responds in under a second.
         </div>
       )}
 
