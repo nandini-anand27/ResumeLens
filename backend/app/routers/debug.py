@@ -74,7 +74,7 @@ async def debug_llm() -> LLMDebugResponse:
 
         resp = await client.chat.completions.create(
             model=model,
-            messages=[{"role": "user", "content": 'Reply with {"ok": true}'}],
+            messages=[{"role": "user", "content": 'Reply with this exact JSON: {"ok": true}'}],
             max_tokens=20,
         )
         content = resp.choices[0].message.content or ""
