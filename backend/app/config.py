@@ -24,8 +24,8 @@ class Settings(BaseSettings):
     llm_provider: str = "none"
     openai_model: str = "gpt-4o-mini"
     anthropic_model: str = "claude-3-haiku-20240307"
-    # Groq's fastest free model — llama-3.3-70b-versatile is also excellent
-    groq_model: str = "llama3-8b-8192"
+    # Groq production model — llama-3.3-70b-versatile is fast and free
+    groq_model: str = "llama-3.3-70b-versatile"
 
     # ── Scoring weights ──────────────────────────────────────────
     weight_keyword: float = 0.40
