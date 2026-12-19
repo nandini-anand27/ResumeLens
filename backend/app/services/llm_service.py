@@ -95,11 +95,8 @@ async def _call_groq(prompt: str) -> str:
     """
     Call Groq's OpenAI-compatible API.
 
-    Groq hosts open-source models (Llama 3, Mixtral) with a free tier
-    and extremely low latency (~200-500 ms). The OpenAI Python SDK works
-    directly — just point base_url at Groq's endpoint.
-
-    Free tier limits: 30 req/min, 14,400 req/day on most models.
+    Uses openai/gpt-oss-20b — available on free Groq keys.
+    JSON mode is requested but falls back gracefully if unsupported.
     Get a key at: https://console.groq.com
     """
     from openai import AsyncOpenAI
@@ -108,16 +105,29 @@ async def _call_groq(prompt: str) -> str:
         api_key=settings.groq_api_key,
         base_url="https://api.groq.com/openai/v1",
     )
-    response = await client.chat.completions.create(
-        model=settings.groq_model,
-        messages=[
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-        temperature=0.7,
-        max_tokens=2048,
-        response_format={"type": "json_object"},
-    )
+    try:
+        # Try with JSON mode first
+        response = await client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[
+                {"role": "system", "content": _SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.7,
+            max_tokens=2048,
+            response_format={"type": "json_object"},
+        )
+    except Exception:
+        # Fall back without JSON mode if the model doesn't support it
+        response = await client.chat.completions.create(
+            model=settings.groq_model,
+            messages=[
+                {"role": "system", "content": _SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.7,
+            max_tokens=2048,
+        )
     return response.choices[0].message.content or ""
 
 

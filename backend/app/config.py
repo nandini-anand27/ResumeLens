@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     llm_provider: str = "none"
     openai_model: str = "gpt-4o-mini"
     anthropic_model: str = "claude-3-haiku-20240307"
-    # Groq free tier model — openai/gpt-oss-20b is the current production model
+    # Groq free tier model — openai/gpt-oss-20b is fast and available on free keys
     groq_model: str = "openai/gpt-oss-20b"
 
     # ── Scoring weights ──────────────────────────────────────────

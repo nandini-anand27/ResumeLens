@@ -76,7 +76,6 @@ async def debug_llm() -> LLMDebugResponse:
             model=model,
             messages=[{"role": "user", "content": 'Reply with {"ok": true}'}],
             max_tokens=20,
-            response_format={"type": "json_object"},
         )
         content = resp.choices[0].message.content or ""
         return LLMDebugResponse(
