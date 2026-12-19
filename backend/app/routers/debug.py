@@ -44,6 +44,21 @@ async def debug_llm() -> LLMDebugResponse:
             error="LLM not enabled — check LLM_PROVIDER and API key env vars",
         )
 
+    # First list available models so we can pick a valid one
+    available_models: list[str] = []
+    try:
+        import httpx
+        async with httpx.AsyncClient() as client:
+            r = await client.get(
+                "https://api.groq.com/openai/v1/models",
+                headers={"Authorization": f"Bearer {settings.groq_api_key}"},
+                timeout=10,
+            )
+            data = r.json()
+            available_models = [m["id"] for m in data.get("data", [])]
+    except Exception as e:
+        available_models = [f"error listing models: {e}"]
+
     try:
         from openai import AsyncOpenAI
 
@@ -70,7 +85,7 @@ async def debug_llm() -> LLMDebugResponse:
             llm_enabled=True,
             key_prefix=key_prefix,
             success=True,
-            result=content,
+            result=content + " | available_models: " + str(available_models[:10]),
             error="",
         )
 
@@ -81,6 +96,6 @@ async def debug_llm() -> LLMDebugResponse:
             llm_enabled=True,
             key_prefix=key_prefix,
             success=False,
-            result="",
+            result="available_models: " + str(available_models[:10]),
             error=traceback.format_exc(),
         )
