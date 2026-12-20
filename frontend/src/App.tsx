@@ -8,7 +8,7 @@ import AnalyzePage from './pages/AnalyzePage'
 import HistoryPage from './pages/HistoryPage'
 import AnalysisDetailPage from './pages/AnalysisDetailPage'
 import { useThemeSync } from './hooks/useTheme'
-import { checkHealth } from './utils/api'
+import { checkHealth, analyzeTexts } from './utils/api'
 
 function AnimatedRoutes() {
   const location = useLocation()
@@ -35,10 +35,22 @@ function AnimatedRoutes() {
 export default function App() {
   useThemeSync()
 
-  // Ping the health endpoint on mount so the Render free-tier backend
-  // wakes up while the user is still reading the landing page.
+  // Wake up the Render free-tier backend AND warm the embedding model
+  // the moment anyone opens the app — by the time they fill the form it's ready.
   useEffect(() => {
-    checkHealth().catch(() => {/* silent — backend may be sleeping */})
+    const warmup = async () => {
+      try {
+        await checkHealth()
+        // Also trigger a minimal analyze to load the embedding model into memory
+        await analyzeTexts(
+          'Python developer with experience in FastAPI and Docker.',
+          'Looking for a Python developer with FastAPI skills.'
+        )
+      } catch {
+        // Silent — this is best-effort warmup only
+      }
+    }
+    warmup()
   }, [])
 
   return (

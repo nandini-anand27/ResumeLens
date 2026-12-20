@@ -47,17 +47,15 @@ async def lifespan(app: FastAPI):
     logger.info("Database initialised.")
 
     if settings.warmup_on_start:
-        # Warm up the embedding model in a worker thread so the event
-        # loop stays responsive while MiniLM loads from local cache.
-        async def _warmup():
-            try:
-                from app.services.matcher import _get_embedding_model
-                await asyncio.to_thread(_get_embedding_model)
-                logger.info("Embedding model warmed up.")
-            except Exception as exc:  # non-fatal: first request retries
-                logger.warning("Embedding warm-up failed: %s", exc)
-
-        asyncio.create_task(_warmup())
+        # Warm up the embedding model BEFORE accepting requests.
+        # Running in a thread so the async event loop stays unblocked,
+        # but we await it so the server is ready when the first user arrives.
+        try:
+            from app.services.matcher import _get_embedding_model
+            await asyncio.to_thread(_get_embedding_model)
+            logger.info("Embedding model warmed up.")
+        except Exception as exc:
+            logger.warning("Embedding warm-up failed: %s", exc)
 
     yield
     logger.info("ResumeLens API shutting down.")

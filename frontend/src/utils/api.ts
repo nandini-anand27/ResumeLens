@@ -13,7 +13,7 @@ const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api'
 
 const api = axios.create({
   baseURL: API_BASE,
-  timeout: 120_000,
+  timeout: 180_000,  // 3 min — allows for Render free-tier cold start + model load
 })
 
 api.interceptors.response.use(
